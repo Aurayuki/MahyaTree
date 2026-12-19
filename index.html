@@ -1,72 +1,111 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Mahya's Tree</title>
-<meta name="claude:search" content="A cute 3D Christmas tree that spins in a snowy night scene with glittering crystal snowflakes and soft music-box music. Visitors leave a letter with their name, a chosen badge and a message; each letter becomes a badge on the tree and tapping it opens the letter. Pastel indigo, pink and gold. Preview version with example letters. Like a wish tree or guestbook.">
+<meta name="claude:search" content="A cute 3D Christmas tree standing in a cozy fireplace living room photo, spinning with a glowing star on top, falling crystal snowflakes and soft music-box music. Visitors leave a letter with their name, a chosen badge and a message; each letter becomes a badge on the tree and tapping it opens the letter. Warm red, green and gold with pink buttons. Preview version with example letters. Like a wish tree or guestbook.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;700;800&family=Vazirmatn:wght@400;700&display=swap">
 <style>
-/* Layout: full-screen snowy indigo night, 3D tree centered, name on top, one big pink button at the bottom, letters open in a cream bottom sheet */
+/* Layout: the room photo fills the screen, the 3D tree stands exactly on the tree stand in the photo, name on top, one big pink button at the bottom, letters open in a cream bottom sheet */
 :root {
-  --night: #1d1850;
-  --dusk: #5a3a8a;
+  --room: #1a0d0a;
   --pink: #ff9cc4;
   --pink-deep: #ff6fa6;
   --mint: #9ff3d0;
   --gold: #ffd479;
   --cream: #fff6ec;
   --plum: #3a2358;
-  --muted: #cfc3f0;
-  --line: rgba(255, 212, 121, .35);
+  --muted: #f3dfd0;
+  --line: rgba(255, 212, 121, .45);
   --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --fa: "Vazirmatn", "Nunito", Tahoma, system-ui, sans-serif;
   color-scheme: dark;
 }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
-  margin: 0;
-  background:
-    radial-gradient(60px 60px at 14% 12%, #fff6d8 0 45%, rgba(255,246,216,.25) 60%, transparent 72%),
-    radial-gradient(130% 90% at 50% 40%, var(--dusk) 0%, var(--night) 75%);
-  color: #fff;
-  font-family: var(--body);
-  font-size: 15px;
-  line-height: 1.6;
-  overflow: hidden;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  box-sizing: border-box;
+  margin: 0; background: var(--room); color: #fff; font-family: var(--body); font-size: 15px; line-height: 1.6; overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box;
 }
-#stage { position: absolute; inset: 0; }
-#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+#bg { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; }
+.shade { position: absolute; left: 0; right: 0; pointer-events: none; }
+.shade.top { top: 0; height: 200px; background: linear-gradient(to bottom, rgba(26,10,6,.78), rgba(26,10,6,0)); }
+.shade.bot { bottom: 0; height: 190px; background: linear-gradient(to top, rgba(26,10,6,.8), rgba(26,10,6,0)); }
+#stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 header {
   position: absolute; top: 0; left: 0; right: 0;
   padding: 14px max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));
-  pointer-events: none; text-align: center;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)); pointer-events: none; text-align: center;
 }
-h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: .01em; text-shadow: 0 2px 0 rgba(58,35,88,.6); text-wrap: balance; }
-.count { margin: 0; color: var(--gold); font-weight: 800; }
-.preview-note { display: inline-block; margin-top: 6px; padding: 1px 12px; border: 1px dashed var(--line); border-radius: 999px; color: var(--muted); font-size: .76rem; }
+h1 {
+  margin: 0; font-family: var(--display); font-weight: 700; font-size: 2.1rem; line-height: 1.2; white-space: nowrap;
+  background: linear-gradient(105deg, #ffffff 0%, #ffd6f0 16%, #d6e6ff 32%, #d2fff0 48%, #fff2d0 64%, #ffffff 78%, #ecd9ff 90%, #ffffff 100%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)) drop-shadow(0 0 10px rgba(255,255,255,.35)); animation: holo 7s linear infinite;
+}
+@keyframes holo { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+.count { margin: 0; color: var(--gold); font-weight: 800; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.preview-note { display: inline-block; margin-top: 6px; padding: 1px 12px; border: 1px dashed var(--line); border-radius: 999px; color: var(--muted); font-size: .76rem; background: rgba(26,10,6,.45); }
 .music {
   position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
-  background: rgba(29,24,80,.6); color: #fff; font-family: var(--body); font-weight: 800; font-size: .85rem; cursor: pointer;
+  background: rgba(26,10,6,.62); color: #fff; font-family: var(--body); font-weight: 800; font-size: .85rem; cursor: pointer;
 }
 .bottom {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: 0 max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
 }
-.hint { margin: 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.hint { margin: 0; color: var(--muted); font-size: .85rem; text-align: center; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
 button { font-family: inherit; font-size: 1rem; cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
 .primary {
   pointer-events: auto; width: min(100%, 360px); min-height: 54px; border: 0; border-radius: 999px;
   background: linear-gradient(180deg, var(--pink) 0%, var(--pink-deep) 100%); color: #2a0f3d;
-  font-family: var(--display); font-weight: 700; font-size: 1.15rem;
-  box-shadow: 0 5px 0 #c24b80, 0 12px 28px rgba(255,111,166,.35);
+  font-family: var(--display); font-weight: 700; font-size: 1.15rem; box-shadow: 0 5px 0 #c24b80, 0 12px 28px rgba(255,111,166,.35);
 }
 .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #c24b80; }
+.btns { display: flex; gap: 24px; width: min(100%, 470px); box-sizing: border-box; padding: 12px 12px 10px; pointer-events: none; }
+.gbtn {
+  pointer-events: auto; position: relative; flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px 8px; overflow: hidden; cursor: pointer;
+  border: 2px solid transparent; border-radius: 18px;
+  font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(1.4rem, 6vw, 1.85rem); line-height: 1.1;
+  background: linear-gradient(var(--g1), var(--g2)) padding-box, linear-gradient(135deg, #fff3b0, #e0a526, #fff3b0, #c98a12) border-box;
+  box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.4);
+}
+.gbtn.green { --g1: #12784b; --g2: #06402a; }
+.gbtn.red { --g1: #c2183a; --g2: #66071a; }
+.gbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.gbtn .t {
+  position: relative; z-index: 1; display: inline-block;
+  background: linear-gradient(100deg, #fff6c9 0%, #ffd24d 25%, #fffbe8 45%, #e9a921 65%, #ffe58a 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); animation: shimmer 3.4s linear infinite;
+}
+.gbtn.sm { flex: 1 1 180px; min-height: 54px; font-size: 1.6rem; }
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 250% 0; } }
+.bwrap { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+.bwrap .gbtn { flex: 1 1 auto; }
+.bwrap svg { position: absolute; left: -11px; top: -11px; pointer-events: none; overflow: visible; }
+.bulb { animation: blink 1.6s ease-in-out infinite; filter: drop-shadow(0 0 3px currentColor); }
+.bulb.b1 { animation-delay: .53s; } .bulb.b2 { animation-delay: 1.06s; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.titlerow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.titlerow svg, .titlerow .lolli { flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); animation: bob 3.2s ease-in-out infinite; }
+.titlerow .r2 { animation-delay: .8s; } .titlerow .r3 { animation-delay: 1.6s; } .titlerow .r4 { animation-delay: 2.4s; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
+.ttl { position: relative; }
+.ttl .deco-l { position: absolute; left: -14px; top: -14px; transform: rotate(-24deg); }
+.ttl .deco-r { position: absolute; right: -12px; top: -13px; }
+.lolli { width: 30px; height: 46px; position: relative; }
+.lolli i { position: absolute; left: 3px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, var(--c1) 0 22.5deg, #fff 22.5deg 45deg); border: 2px solid #fff; box-sizing: border-box; }
+.lolli b { position: absolute; left: 14px; top: 22px; width: 3px; height: 22px; border-radius: 2px; background: #f4e8dc; }
+.spark { color: #fff; font-size: .9rem; animation: tw 1.8s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: .25; transform: scale(.7); } to { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .gbtn .t, .bulb, .titlerow svg, .titlerow .lolli, .spark { animation: none; } }
 .ghost { border: 2px solid #e9d8ef; background: #fff; color: var(--plum); border-radius: 999px; min-height: 48px; padding: 0 20px; font-weight: 800; }
-.scrim { position: absolute; inset: 0; background: rgba(20, 12, 50, .55); }
+.scrim { position: absolute; inset: 0; background: rgba(20, 8, 6, .55); }
 .sheet {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
   width: min(100%, 520px); box-sizing: border-box; max-height: 90%; overflow-y: auto;
@@ -77,17 +116,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 @keyframes rise { from { transform: translate(-50%, 28px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 .sheet h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.4rem; }
 label.f, .f { display: block; margin: 12px 0 4px; font-weight: 800; font-size: .88rem; }
-input[type=text], textarea {
-  width: 100%; box-sizing: border-box; padding: 11px 14px; font: inherit; color: var(--plum);
-  background: #fff; border: 2px solid #f1d3e2; border-radius: 16px;
-}
-textarea { min-height: 120px; resize: vertical; }
+input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 11px 14px; font: inherit; color: var(--plum); background: #fff; border: 2px solid #f1d3e2; border-radius: 16px; }
+textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
 .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .badges input { position: absolute; opacity: 0; pointer-events: none; }
-.badges label {
-  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 6px;
-  border: 2px solid #f1d3e2; border-radius: 16px; background: #fff; font-weight: 800; font-size: .85rem; cursor: pointer; user-select: none;
-}
+.badges label { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 6px; border: 2px solid #f1d3e2; border-radius: 16px; background: #fff; font-weight: 800; font-size: .85rem; cursor: pointer; user-select: none; }
 .badges .e { font-size: 1.5rem; line-height: 1.2; }
 .badges input:checked + label { border-color: var(--pink-deep); background: #ffe4f0; }
 .badges input:focus-visible + label { outline: 3px solid var(--mint); outline-offset: 2px; }
@@ -100,17 +133,60 @@ textarea { min-height: 120px; resize: vertical; }
 .read-head .who { font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .tag { display: inline-block; padding: 0 10px; border: 1px dashed #c9a8d8; border-radius: 999px; color: #7a6693; font-size: .72rem; font-weight: 800; }
 .letter-text { white-space: pre-wrap; margin: 0; padding: 16px; border-radius: 18px; background: #fff; border: 2px dashed #f1d3e2; overflow-wrap: anywhere; font-size: 1.02rem; }
-.toast {
-  position: absolute; left: 50%; top: calc(96px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
-  background: var(--mint); color: #12493a; font-weight: 800; padding: 8px 18px; border-radius: 999px; white-space: nowrap;
-}
+.toast { position: absolute; left: 50%; top: calc(110px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--mint); color: #12493a; font-weight: 800; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.nlabel { position: absolute; transform: translate(-50%, -100%); max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 9.5px/1 var(--body); letter-spacing: .02em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s ease; }
+.nlabel.show { opacity: 1; }
+.bubble {
+  position: absolute; z-index: 6; width: max-content; max-width: min(240px, calc(100vw - 24px)); max-height: 45vh; overflow-y: auto; box-sizing: border-box;
+  padding: 10px 13px 11px; background: #fff; color: #4a2a3a; border-radius: 18px; box-shadow: 0 6px 22px rgba(0,0,0,.28);
+  opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .35s ease, transform .35s ease;
+}
+.bubble.show { opacity: 1; transform: none; pointer-events: auto; }
+.bubble.r { transform-origin: left center; } .bubble.l { transform-origin: right center; }
+.bubble::after { content: ""; position: absolute; top: calc(var(--ty, 50%) - 7px); width: 14px; height: 14px; background: #fff; transform: rotate(45deg); }
+.bubble.r::after { left: -6px; } .bubble.l::after { right: -6px; }
+.bubble .bh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+#bwho { font-family: var(--display); font-weight: 700; font-size: .9rem; color: #b3305f; }
+.bex { font-size: .62rem; border: 1px dashed #d9a8bf; border-radius: 999px; padding: 0 6px; color: #9a7388; }
+#btext { font-family: var(--fa); margin: 0; font-size: .82rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mem {
+  position: absolute; z-index: 5; left: max(8px, env(safe-area-inset-left, 0px)); top: calc(128px + env(safe-area-inset-top, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  width: var(--memw, 260px); display: flex; flex-direction: column; box-sizing: border-box; color: #fff6ec;
+  border: 2px solid #f1dfbd; border-radius: 20px; background: rgba(26,10,6,.4); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  animation: memin .35s ease-out;
+}
+@keyframes memin { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+.mem-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 8px 4px 14px; border-bottom: 1px dashed rgba(241,223,189,.5); }
+.mem-head h2 { margin: 0; font-family: "Great Vibes", cursive; font-weight: 400; font-size: 1.7rem; line-height: 1.2; color: #fff1cf; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.mem-head button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(241,223,189,.6); background: transparent; color: #fff6ec; font-size: 1.3rem; line-height: 1; }
+.mem-scroll { flex: 1; overflow-y: auto; padding: 10px 14px 16px; scrollbar-width: thin; scrollbar-color: #f1dfbd transparent; }
+.mem-scroll article { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed rgba(241,223,189,.4); }
+.mem-scroll time { display: block; font-weight: 800; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.mem-scroll p { font-family: var(--fa); margin: 4px 0 0; font-size: .92rem; line-height: 1.6; text-shadow: 0 1px 3px rgba(0,0,0,.7); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mem-scroll .mem-empty { font-family: var(--body); text-align: center; color: #fff1cf; opacity: .9; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .mem, .bubble { animation: none; transition: none; } }
 </style>
 
-<div id="stage" aria-label="3D Christmas tree. Drag to spin it, tap a badge to read a letter."></div>
+<div id="stage" aria-label="A 3D Christmas tree in a cozy living room. Drag to spin it, tap a badge to read a letter.">
+  <img id="bg" src="bg.jpg" alt="">
+  <div class="shade top"></div>
+  <div class="shade bot"></div>
+</div>
 
 <header>
-  <h1>Mahya's Tree</h1>
+  <div class="titlerow" aria-hidden="false">
+    <svg width="26" height="46" viewBox="0 0 32 56" aria-hidden="true"><path d="M8 52 V20 a9 9 0 0 1 18 0 v2" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M8 52 V20 a9 9 0 0 1 18 0 v2" fill="none" stroke="#e2263f" stroke-width="9" stroke-dasharray="6 6"/></svg>
+    <div class="ttl">
+      <svg class="r2 deco-l" width="40" height="26" viewBox="0 0 44 28" aria-hidden="true"><polygon points="0,4 13,14 0,24" fill="#ff7ab8"/><polygon points="44,4 31,14 44,24" fill="#ff7ab8"/><ellipse cx="22" cy="14" rx="13" ry="10" fill="#4fc3ff"/><path d="M16 5 q-4 9 0 18 M28 5 q4 9 0 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <svg class="r3 deco-r" width="34" height="28" viewBox="0 0 36 28" aria-hidden="true"><path d="M18 14 C10 2 2 6 4 14 C8 20 14 18 18 14z" fill="#2eb872"/><path d="M18 14 C26 2 34 6 32 14 C28 20 22 18 18 14z" fill="#1f9a5c"/><circle cx="18" cy="17" r="3.2" fill="#e2263f"/><circle cx="13.5" cy="19.5" r="3" fill="#e2263f"/><circle cx="22.5" cy="19.5" r="3" fill="#e2263f"/><circle cx="17" cy="16" r="1" fill="#fff"/></svg>
+      <h1>Mahya's Tree</h1>
+      <span class="spark" style="position:absolute;left:46%;top:-6px" aria-hidden="true">✦</span>
+    </div>
+    <span class="lolli r4" style="--c1:#ff4f8b" aria-hidden="true"><i></i><b></b></span>
+  </div>
   <p class="count" id="count"></p>
   <span class="preview-note">Preview: letters are not saved yet</span>
 </header>
@@ -118,7 +194,10 @@ textarea { min-height: 120px; resize: vertical; }
 
 <div class="bottom">
   <p class="hint">Drag to spin the tree · tap a badge to read a letter</p>
-  <button class="primary" id="openWrite" type="button">Leave a letter</button>
+  <div class="btns">
+    <div class="bwrap"><button class="gbtn red" id="openMemories" type="button"><span class="t">Mahya's Memories</span></button></div>
+    <div class="bwrap"><button class="gbtn green" id="openWrite" type="button"><span class="t">Write a Letter</span></button></div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
@@ -132,33 +211,30 @@ textarea { min-height: 120px; resize: vertical; }
     <span class="f">Pick a badge</span>
     <div class="badges" id="badgePick" role="radiogroup" aria-label="Badge"></div>
     <label class="f" for="text">Your letter</label>
-    <textarea id="text" maxlength="500"></textarea>
+    <textarea id="text" maxlength="500" dir="auto"></textarea>
     <p class="small" id="chars">0 / 500</p>
     <p class="err" id="err" role="alert"></p>
     <div class="row">
-      <button class="primary" type="submit">Send to the tree</button>
+      <button class="gbtn green sm" type="submit"><span class="t">Send to the Tree</span></button>
       <button class="ghost" type="button" data-close>Close</button>
     </div>
   </form>
 </div>
 
-<div id="readLayer" hidden>
-  <div class="scrim" data-close></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rwho">
-    <div class="read-head">
-      <span class="big" id="rbadge" aria-hidden="true"></span>
-      <div>
-        <div class="who" id="rwho"></div>
-        <span class="tag" id="rtag" hidden>Example letter</span>
-      </div>
-    </div>
-    <p class="letter-text" id="rtext"></p>
-    <div class="row">
-      <button class="primary" type="button" id="writeAgain">Leave mine too</button>
-      <button class="ghost" type="button" data-close>Close</button>
-    </div>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="bubble" class="bubble" role="status" aria-live="polite">
+  <div class="bh">
+    <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><rect x="0.8" y="0.8" width="14.4" height="10.4" rx="2" fill="none" stroke="#ff6fa6" stroke-width="1.6"/><path d="M1.5 2 L8 7 L14.5 2" fill="none" stroke="#ff6fa6" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span id="bwho"></span><span class="bex" id="bex" hidden>example</span>
   </div>
+  <p id="btext" dir="auto"></p>
 </div>
+
+<aside id="memPanel" class="mem" hidden aria-label="Mahya's Memories">
+  <div class="mem-head"><h2>Mahya's Memories</h2><button id="memClose" type="button" aria-label="Close memories">&times;</button></div>
+  <div class="mem-scroll" id="memList" tabindex="0"></div>
+</aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -174,15 +250,19 @@ textarea { min-height: 120px; resize: vertical; }
   var byId = {}; BADGES.forEach(function (b) { byId[b.id] = b; });
 
   var EXAMPLES = [
-    { name: 'Sara',  badge: 'heart',  text: "Merry Christmas, Mahya! Wishing you a cozy winter full of hot cocoa and good news." },
-    { name: 'Ali',   badge: 'gift',   text: "A tiny gift from me: a big thank you for everything you do." },
-    { name: 'Mina',  badge: 'star',   text: "May every goal you set this year come true. Keep shining!" },
-    { name: 'Nima',  badge: 'snow',   text: "Stay warm this winter and keep smiling. Your tree looks magical." },
-    { name: 'Raha',  badge: 'cookie', text: "Saving you the first cookie. Happy holidays!" }
+    { name: 'Sara',  badge: 'heart',  text: "کریسمس مبارک محیا جان! زمستانت پر از شکلات داغ و خبرهای خوب باشد." },
+    { name: 'Ali',   badge: 'gift',   text: "یک هدیه‌ی کوچک از طرف من: یک دنیا ممنون بابت همه‌ی کارهایی که می‌کنی." },
+    { name: 'Mina',  badge: 'star',   text: "ان‌شاءالله به هر هدفی که امسال گذاشته‌ای برسی. همیشه بدرخش!" },
+    { name: 'Nima',  badge: 'snow',   text: "زمستانت گرم و لبخندت همیشه سر جایش باشد. درختت جادویی شده!" },
+    { name: 'Raha',  badge: 'cookie', text: "اولین کلوچه را برایت نگه داشته‌ام. تعطیلات خوش!" }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
   var rnd = Math.random;
+
+  /* ---------- photo placement: the tree stands on the tree stand in the photo ---------- */
+  var IMG_W = 1024, IMG_H = 1536, STAND = { x: 0.757, y: 0.738 }, TREE_H = 8.05;
+  var bg = $('bg');
 
   /* ---------- renderer / scene ---------- */
   var stage = $('stage');
@@ -194,111 +274,89 @@ textarea { min-height: 120px; resize: vertical; }
   var tree = new THREE.Group();
   scene.add(tree);
 
-  scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x7a3b6a, 0.85));
-  var key = new THREE.PointLight(0xffd9a8, 1.15, 45); key.position.set(4, 7, 8); scene.add(key);
-  var rim = new THREE.PointLight(0xff8fc0, 0.9, 35); rim.position.set(-7, 4, -5); scene.add(rim);
-  var fill = new THREE.PointLight(0x9fe8ff, 0.5, 30); fill.position.set(6, 2, -6); scene.add(fill);
+  // warm house light: dim amber ambient, a soft front fill, and the fireplace glow from the left (flickers, see frame())
+  scene.add(new THREE.HemisphereLight(0xffc9a0, 0x5a2418, 0.5));
+  var key = new THREE.PointLight(0xffd9b0, 0.4, 0); key.position.set(0, 5, 15); scene.add(key);
+  var fire = new THREE.PointLight(0xff7a24, 2.3, 0); fire.position.set(-9, 1.5, 3); scene.add(fire);
+  var rim = new THREE.PointLight(0xff5a3a, 0.45, 0); rim.position.set(7, 5, -6); scene.add(rim);
+  var topGlow = new THREE.PointLight(0xffd479, 1.7, 7); topGlow.position.set(0, 7.75, 0); tree.add(topGlow);
 
-  /* ---------- tree geometry: tiers of drooping arms, each covered in individual needles ---------- */
-  var NT = 11, DROOP = -0.42;
+  /* ---------- tree: slim pointed fir, tiers of drooping arms, thousands of separate needles ---------- */
+  var NT = 12, DROOP = -0.42;
   var tiers = [];
   for (var ti = 0; ti < NT; ti++) {
-    var L = 2.55 * (1 - ti / 11.5) + 0.3, y0 = 1.5 + ti * 0.46;
+    var L = 1.45 * (1 - ti / 12.6) + 0.12, y0 = 1.3 + ti * 0.43;
     tiers.push({ L: L, y0: y0, tipY: y0 + DROOP * L });
   }
   function envelope(y) {
     var pts = tiers.map(function (t) { return [t.tipY, t.L]; });
-    pts.push([6.5, 0.05]);
+    pts.push([7.0, 0]);
     if (y <= pts[0][0]) return pts[0][1];
     for (var i = 1; i < pts.length; i++) {
-      if (y <= pts[i][0]) {
-        var a = pts[i - 1], b = pts[i], f = (y - a[0]) / (b[0] - a[0]);
-        return a[1] + (b[1] - a[1]) * f;
-      }
+      if (y <= pts[i][0]) { var a = pts[i - 1], b = pts[i], f = (y - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * f; }
     }
-    return 0.05;
+    return 0;
   }
 
-  var needleGeo = new THREE.ConeGeometry(0.085, 0.8, 4, 1, true);
-  needleGeo.translate(0, 0.4, 0);
-  var greens = ['#2c9a68', '#35ad78', '#46bf88', '#27875c', '#5bd197'].map(function (c) { return new THREE.Color(c); });
-  var snowC = new THREE.Color('#f4fbff');
+  var needleGeo = new THREE.ConeGeometry(0.075, 0.75, 4, 1, true);
+  needleGeo.translate(0, 0.375, 0);
+  var greens = ['#1f8a55', '#27a063', '#32b573', '#1b7a4b', '#3fc07f'].map(function (c) { return new THREE.Color(c); });
   var xf = [];
   function pushNeedle(px, py, pz, dx, dy, dz, sxz, sy) { xf.push([px, py, pz, dx, dy, dz, sxz, sy]); }
   tiers.forEach(function (t, i) {
-    var arms = Math.round(13 - i * 0.5), off = (i % 2) * Math.PI / arms;
+    var arms = Math.round(11 - i * 0.5), off = (i % 2) * Math.PI / arms;
     for (var j = 0; j < arms; j++) {
       var a = off + j / arms * Math.PI * 2 + (rnd() - 0.5) * 0.15;
-      var ca = Math.cos(a), sa = Math.sin(a);
-      var n = Math.sqrt(1 + DROOP * DROOP), ax = ca / n, ay = DROOP / n, az = sa / n;
-      for (var k = 0; k < 36; k++) {
+      var ca = Math.cos(a), sa = Math.sin(a), n = Math.sqrt(1 + DROOP * DROOP), ax = ca / n, ay = DROOP / n, az = sa / n;
+      for (var k = 0; k < 40; k++) {
         var tt = 0.1 + rnd() * 0.9;
         var bx = ca * t.L * tt, by = t.y0 + DROOP * t.L * tt, bz = sa * t.L * tt;
         var side = (rnd() - 0.5) * 1.9, lift = (rnd() - 0.55) * 0.9;
-        var dx = ax + (-sa) * side, dy = ay + lift, dz = az + ca * side;
-        var len = Math.hypot(dx, dy, dz);
-        pushNeedle(bx, by, bz, dx / len, dy / len, dz / len, (1.2 - 0.5 * tt) * (0.85 + rnd() * 0.4), (0.7 + rnd() * 0.5) * (1.1 - 0.35 * tt));
+        var dx = ax + (-sa) * side, dy = ay + lift, dz = az + ca * side, len = Math.hypot(dx, dy, dz);
+        pushNeedle(bx, by, bz, dx / len, dy / len, dz / len, (1.1 - 0.4 * tt) * (0.8 + rnd() * 0.4), (0.6 + rnd() * 0.45) * (1.1 - 0.35 * tt));
       }
     }
   });
-  for (var c = 0; c < 70; c++) { // crown
-    var cy = 6.0 + rnd() * 0.6, ca2 = rnd() * Math.PI * 2, cr = rnd() * 0.18;
-    var jx = (rnd() - 0.5) * 0.7, jz = (rnd() - 0.5) * 0.7, jl = Math.hypot(jx, 1, jz);
-    pushNeedle(Math.cos(ca2) * cr, cy, Math.sin(ca2) * cr, jx / jl, 1 / jl, jz / jl, 1, 0.8 + rnd() * 0.4);
-  }
   var needles = new THREE.InstancedMesh(needleGeo, new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.75 }), xf.length);
   var up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), col = new THREE.Color();
   xf.forEach(function (x, i) {
     p3.set(x[0], x[1], x[2]); v3.set(x[3], x[4], x[5]); q.setFromUnitVectors(up, v3); s3.set(x[6], x[7], x[6]);
     m4.compose(p3, q, s3); needles.setMatrixAt(i, m4);
-    if (rnd() < 0.1) col.copy(snowC); else { col.copy(greens[(rnd() * greens.length) | 0]); col.offsetHSL(0, 0, (rnd() - 0.5) * 0.06); }
+    col.copy(greens[(rnd() * greens.length) | 0]); col.offsetHSL(0, 0, (rnd() - 0.5) * 0.05);
     needles.setColorAt(i, col);
   });
   needles.instanceMatrix.needsUpdate = true; needles.instanceColor.needsUpdate = true;
   tree.add(needles);
 
-  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.42, 6.6, 10), new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 1, flatShading: true }));
-  trunk.position.y = 3.2; tree.add(trunk);
+  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.17, 7.0, 10), new THREE.MeshStandardMaterial({ color: 0x6a4030, roughness: 1, flatShading: true }));
+  trunk.position.y = 3.5; tree.add(trunk);
+  // clean pointed cone top (three stacked faceted cones) and a slim gold pin; the star floats just above it
+  [[0.40, 0.75, 5.72], [0.28, 0.62, 6.28], [0.15, 0.5, 6.62]].forEach(function (c, i) {
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(c[0], c[1], 10, 1), new THREE.MeshStandardMaterial({ color: [0x1f8a55, 0x27a063, 0x32b573][i], flatShading: true, roughness: 0.7 }));
+    cone.position.y = c[2] + c[1] / 2; tree.add(cone);
+  });
+  var pin = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 8), new THREE.MeshStandardMaterial({ color: 0xffd23a, emissive: 0xffb300, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.5 }));
+  pin.position.y = 7.12 + 0.12 - 0.12; tree.add(pin);
 
-  // invisible proxy so back-side badges are not clickable through the tree
-  var proxy = new THREE.Mesh(new THREE.ConeGeometry(1.9, 6.1, 16), new THREE.MeshBasicMaterial({ visible: false }));
-  proxy.position.y = 3.45; proxy.userData.proxy = true; tree.add(proxy);
+  var proxy = new THREE.Mesh(new THREE.ConeGeometry(1.3, 6.4, 16), new THREE.MeshBasicMaterial({ visible: false }));
+  proxy.position.y = 3.7; proxy.userData.proxy = true; tree.add(proxy);
+
+  // soft contact shadow on the rug
+  var shc = document.createElement('canvas'); shc.width = shc.height = 128; var shx = shc.getContext('2d');
+  var shg = shx.createRadialGradient(64, 64, 0, 64, 64, 64); shg.addColorStop(0, 'rgba(0,0,0,.5)'); shg.addColorStop(1, 'rgba(0,0,0,0)');
+  shx.fillStyle = shg; shx.fillRect(0, 0, 128, 128);
+  var shadow = new THREE.Mesh(new THREE.CircleGeometry(2.0, 32), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; tree.add(shadow);
 
   // baubles
-  var bauMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 16, 12), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.35 }), 30);
-  var bauCols = ['#ff7aa8', '#ffd479', '#8fd0ff', '#ff9f6b', '#c9a6ff', '#9ff3d0'];
-  for (var bi = 0; bi < 30; bi++) {
-    var by = 1.2 + rnd() * 4.3, ba = rnd() * Math.PI * 2, br = envelope(by) * 0.92 + 0.1;
-    m4.makeTranslation(Math.sin(ba) * br, by, Math.cos(ba) * br); bauMesh.setMatrixAt(bi, m4);
+  var bauMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 16, 12), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.35 }), 28);
+  var bauCols = ['#ff4d6d', '#ffd479', '#ff8fb8', '#ff9f4a', '#c9a6ff', '#7fd8ff'];
+  for (var bi = 0; bi < 28; bi++) {
+    var by2 = 1.3 + rnd() * 4.3, ba = rnd() * Math.PI * 2, br = envelope(by2) * 0.92 + 0.1;
+    m4.makeTranslation(Math.sin(ba) * br, by2, Math.cos(ba) * br); bauMesh.setMatrixAt(bi, m4);
     bauMesh.setColorAt(bi, col.set(bauCols[bi % bauCols.length]));
   }
   tree.add(bauMesh);
-
-  // presents
-  function present(x, z, w, h, color, ribbon, ry) {
-    var g = new THREE.Group();
-    var box = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: color, roughness: 0.5 }));
-    var rm = new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.4 });
-    var r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.02, w * 0.18), rm);
-    var r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.18, h + 0.02, w + 0.02), rm);
-    var bow = new THREE.Mesh(new THREE.TorusGeometry(w * 0.16, w * 0.05, 8, 16), rm);
-    bow.position.y = h / 2 + w * 0.1; bow.rotation.x = Math.PI / 2;
-    g.add(box, r1, r2, bow); g.position.set(x, h / 2 + 0.05, z); g.rotation.y = ry; tree.add(g);
-  }
-  present(2.7, 0.9, 0.8, 0.6, 0xff7aa8, 0xfff6ec, 0.3);
-  present(-2.6, 1.4, 0.7, 0.8, 0x7fb6ff, 0xffd479, -0.4);
-  present(1.2, -2.9, 0.9, 0.55, 0x9ff3d0, 0xff7aa8, 0.9);
-  present(-1.6, -2.7, 0.6, 0.6, 0xc9a6ff, 0xfff6ec, 0.1);
-  present(0.4, 3.0, 0.55, 0.45, 0xffd479, 0xff6fa6, 0.6);
-
-  // snowy ground
-  var ground = new THREE.Mesh(new THREE.CircleGeometry(5.4, 56), new THREE.MeshStandardMaterial({ color: 0xe8efff, roughness: 1, emissive: 0x2a2f66, emissiveIntensity: 0.6 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = 0.0; scene.add(ground);
-  for (var di = 0; di < 14; di++) {
-    var da = (di / 14) * Math.PI * 2 + rnd() * 0.3, dr = 3.4 + rnd() * 1.3, ds = 0.5 + rnd() * 0.6;
-    var drift = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x2a2f66, emissiveIntensity: 0.5 }));
-    drift.scale.set(ds * 1.4, ds * 0.35, ds); drift.position.set(Math.cos(da) * dr, 0.02, Math.sin(da) * dr); drift.rotation.y = rnd() * 3; scene.add(drift);
-  }
 
   /* ---------- sparkle textures + shader points ---------- */
   function crystalTexture() {
@@ -308,8 +366,7 @@ textarea { min-height: 120px; resize: vertical; }
     x.fillStyle = g; x.fillRect(-64, -64, 128, 128);
     for (var k = 0; k < 6; k++) {
       x.save(); x.rotate(k * Math.PI / 3);
-      x.lineWidth = 5; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -54); x.stroke();
-      x.lineWidth = 3.5;
+      x.lineWidth = 5; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -54); x.stroke(); x.lineWidth = 3.5;
       [18, 32, 44].forEach(function (d, i) { var l = 15 - i * 3; x.beginPath(); x.moveTo(0, -d); x.lineTo(-l * 0.8, -d - l * 0.6); x.moveTo(0, -d); x.lineTo(l * 0.8, -d - l * 0.6); x.stroke(); });
       x.restore();
     }
@@ -318,24 +375,23 @@ textarea { min-height: 120px; resize: vertical; }
   function glintTexture() {
     var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d');
     var g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-    x.fillStyle = 'rgba(255,255,255,.95)';
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.95)';
     x.beginPath(); x.moveTo(32, 2); x.lineTo(36, 28); x.lineTo(62, 32); x.lineTo(36, 36); x.lineTo(32, 62); x.lineTo(28, 36); x.lineTo(2, 32); x.lineTo(28, 28); x.closePath(); x.fill();
     return new THREE.CanvasTexture(c);
   }
   var sparkMats = [];
-  function sparkMat(tex, rot) {
+  function sparkMat(tex, rot, onTree) {
     var m = new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: tex }, uTime: { value: 0 }, uScale: { value: 700 }, uRot: { value: rot ? 1 : 0 } },
-      vertexShader: 'attribute float aSize; attribute float aPhase; attribute vec3 aColor; varying float vPhase; varying vec3 vColor; uniform float uScale;' +
-        'void main(){ vPhase=aPhase; vColor=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=aSize*uScale/-mv.z; gl_Position=projectionMatrix*mv; }',
+      uniforms: { uMap: { value: tex }, uTime: { value: 0 }, uScale: { value: 700 }, uRot: { value: rot ? 1 : 0 }, uK: { value: 1 } },
+      vertexShader: 'attribute float aSize; attribute float aPhase; attribute vec3 aColor; varying float vPhase; varying vec3 vColor; uniform float uScale; uniform float uK;' +
+        'void main(){ vPhase=aPhase; vColor=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=aSize*uK*uScale/-mv.z; gl_Position=projectionMatrix*mv; }',
       fragmentShader: 'uniform sampler2D uMap; uniform float uTime; uniform float uRot; varying float vPhase; varying vec3 vColor;' +
         'void main(){ vec2 uv=gl_PointCoord-0.5; float a=uRot*(uTime*0.4+vPhase*6.2831); float c=cos(a); float s=sin(a);' +
         'uv=vec2(c*uv.x-s*uv.y, s*uv.x+c*uv.y)+0.5; vec4 t=texture2D(uMap,uv); float tw=0.55+0.45*sin(uTime*2.6+vPhase*40.0);' +
         'gl_FragColor=vec4(vColor*t.rgb, t.a*tw); }',
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
     });
-    sparkMats.push(m); return m;
+    m.userData.onTree = !!onTree; sparkMats.push(m); return m;
   }
   function sparkPoints(n, mat, fill) {
     var pos = new Float32Array(n * 3), size = new Float32Array(n), ph = new Float32Array(n), cl = new Float32Array(n * 3);
@@ -348,94 +404,149 @@ textarea { min-height: 120px; resize: vertical; }
 
   // falling crystal snowflakes
   var SN = 190, snowSpd = [], snowSway = [];
-  var crystals = sparkPoints(SN, sparkMat(crystalTexture(), true), function (i) {
+  var crystals = sparkPoints(SN, sparkMat(crystalTexture(), true, false), function () {
     snowSpd.push(0.25 + rnd() * 0.45); snowSway.push(rnd() * 6);
-    var t = rnd(); return { p: [(rnd() - 0.5) * 17, rnd() * 11, (rnd() - 0.5) * 17], s: 0.18 + rnd() * 0.3, c: t < 0.5 ? [0.85, 0.95, 1] : t < 0.8 ? [1, 0.88, 0.97] : [0.88, 1, 0.95] };
+    var t = rnd(); return { p: [(rnd() - 0.5) * 24, rnd() * 12, (rnd() - 0.5) * 16], s: 0.18 + rnd() * 0.3, c: t < 0.5 ? [0.85, 0.95, 1] : t < 0.8 ? [1, 0.88, 0.97] : [0.88, 1, 0.95] };
   });
   scene.add(crystals);
 
   // string lights spiralling up the tree
   var lightCols = [[1, 0.82, 0.45], [1, 0.55, 0.75], [0.6, 0.9, 1], [0.65, 1, 0.82]];
-  var NL = 110;
-  tree.add(sparkPoints(NL, sparkMat(glintTexture(), false), function (i) {
-    var f = i / NL, y = 1.3 + f * 4.9, a = f * Math.PI * 2 * 7, r = envelope(y) * 0.9 + 0.12;
+  tree.add(sparkPoints(100, sparkMat(glintTexture(), false, true), function (i) {
+    var f = i / 100, y = 1.3 + f * 4.7, a = f * Math.PI * 2 * 8, r = envelope(y) * 0.92 + 0.1;
     return { p: [Math.sin(a) * r, y, Math.cos(a) * r], s: 0.2 + rnd() * 0.08, c: lightCols[i % 4] };
   }));
-  // glitter dust around the tree
-  tree.add(sparkPoints(140, sparkMat(glintTexture(), false), function () {
-    var y = 0.8 + rnd() * 5.6, a = rnd() * Math.PI * 2, r = envelope(y) + 0.3 + rnd() * 0.7;
+  tree.add(sparkPoints(120, sparkMat(glintTexture(), false, true), function () {
+    var y = 0.9 + rnd() * 5.8, a = rnd() * Math.PI * 2, r = envelope(y) + 0.25 + rnd() * 0.6;
     return { p: [Math.sin(a) * r, y, Math.cos(a) * r], s: 0.08 + rnd() * 0.1, c: [1, 0.95, 0.8] };
   }));
 
-  // kawaii star topper (billboard)
-  function topperTexture() {
+  // sharp crystal star, no face: faceted ice-gold triangles; flat layers stacked for thickness; part of the tree group so it turns with the tree
+  function starTexture() {
     var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d');
-    var g = x.createRadialGradient(128, 128, 20, 128, 128, 126); g.addColorStop(0, 'rgba(255,230,150,.7)'); g.addColorStop(1, 'rgba(255,230,150,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    x.lineJoin = 'round'; x.lineWidth = 22; x.strokeStyle = '#ffcf5a'; x.fillStyle = '#ffd979';
-    x.beginPath();
-    for (var i = 0; i < 10; i++) { var r = i % 2 ? 40 : 92, a = -Math.PI / 2 + i * Math.PI / 5; var px = 128 + Math.cos(a) * r, py = 136 + Math.sin(a) * r; if (i) x.lineTo(px, py); else x.moveTo(px, py); }
-    x.closePath(); x.stroke(); x.fill();
-    x.fillStyle = '#3a2358'; x.beginPath(); x.arc(108, 138, 7, 0, 7); x.arc(148, 138, 7, 0, 7); x.fill();
-    x.strokeStyle = '#3a2358'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.arc(128, 144, 10, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
-    x.fillStyle = 'rgba(255,111,166,.55)'; x.beginPath(); x.ellipse(92, 154, 11, 7, 0, 0, 7); x.ellipse(164, 154, 11, 7, 0, 0, 7); x.fill();
-    return new THREE.CanvasTexture(c);
+    var cx = 128, cy = 134, pts = [];
+    for (var i = 0; i < 10; i++) { var r = i % 2 ? 38 : 114, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+    var shades = ['#ffe94d', '#ffd400', '#fff27a', '#ffc700', '#ffee66', '#f9bf00', '#fff59a', '#ffdd2e', '#fff176', '#fbc800'];
+    for (var f = 0; f < 10; f++) {
+      var p1 = pts[f], p2 = pts[(f + 1) % 10];
+      x.beginPath(); x.moveTo(cx, cy); x.lineTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.closePath(); x.fillStyle = shades[f]; x.fill();
+    }
+    var g = x.createRadialGradient(cx, cy, 0, cx, cy, 70); g.addColorStop(0, 'rgba(255,250,200,.7)'); g.addColorStop(1, 'rgba(255,250,200,0)');
+    x.beginPath(); pts.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.fillStyle = g; x.fill();
+    x.lineJoin = 'miter'; x.miterLimit = 10;
+    x.strokeStyle = 'rgba(255,252,215,.9)'; x.lineWidth = 1.6;
+    pts.forEach(function (p) { x.beginPath(); x.moveTo(cx, cy); x.lineTo(p[0], p[1]); x.stroke(); });
+    x.beginPath(); pts.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.lineWidth = 3.2; x.strokeStyle = '#fff8c4'; x.stroke();
+    // gem-cut centre: a faceted pentagon with a bright table
+    var gp = [];
+    for (var q = 0; q < 5; q++) { var ga = -Math.PI / 2 + q * Math.PI * 2 / 5; gp.push([cx + Math.cos(ga) * 40, cy + Math.sin(ga) * 40]); }
+    var gcol = ['#fffbd0', '#ffe866', '#fff4a6', '#ffd92e', '#fffde6'];
+    for (var gi = 0; gi < 5; gi++) { var a1 = gp[gi], a2 = gp[(gi + 1) % 5]; x.beginPath(); x.moveTo(cx, cy); x.lineTo(a1[0], a1[1]); x.lineTo(a2[0], a2[1]); x.closePath(); x.fillStyle = gcol[gi]; x.fill(); }
+    x.beginPath(); gp.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke();
+    x.beginPath(); for (var tq = 0; tq < 5; tq++) { var ta = -Math.PI / 2 + tq * Math.PI * 2 / 5; var tx = cx + Math.cos(ta) * 17, ty = cy + Math.sin(ta) * 17; if (tq) x.lineTo(tx, ty); else x.moveTo(tx, ty); } x.closePath(); x.fillStyle = '#fffff0'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#ffe36b'; x.stroke();
+    x.fillStyle = '#fff'; [[118, 112, 9], [150, 152, 6]].forEach(function (s) {
+      x.beginPath(); x.moveTo(s[0], s[1] - s[2]); x.lineTo(s[0] + s[2] * 0.3, s[1] - s[2] * 0.3); x.lineTo(s[0] + s[2], s[1]); x.lineTo(s[0] + s[2] * 0.3, s[1] + s[2] * 0.3);
+      x.lineTo(s[0], s[1] + s[2]); x.lineTo(s[0] - s[2] * 0.3, s[1] + s[2] * 0.3); x.lineTo(s[0] - s[2], s[1]); x.lineTo(s[0] - s[2] * 0.3, s[1] - s[2] * 0.3); x.closePath(); x.fill();
+    });
+    var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
-  var topper = new THREE.Sprite(new THREE.SpriteMaterial({ map: topperTexture(), transparent: true }));
-  topper.position.set(0, 6.95, 0); topper.scale.setScalar(1.6); tree.add(topper);
+  var starPlain = starTexture();
+  var starMesh = new THREE.Group(); starMesh.position.set(0, 7.66, 0); starMesh.scale.setScalar(0.55); tree.add(starMesh);
+  function starPlane(tex, z, ry, side, sc) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.75), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.1, side: side }));
+    m.position.z = z; m.rotation.y = ry; m.scale.setScalar(sc); starMesh.add(m);
+  }
+  for (var sl = -4; sl <= 4; sl++) starPlane(starPlain, sl * 0.025, 0, THREE.DoubleSide, 1 - Math.abs(sl) * 0.014);
+  var starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTexture(), color: 0xffd479, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  starGlow.position.set(0, 7.66, 0); starGlow.scale.setScalar(2.3); tree.add(starGlow);
+  var haloCv = document.createElement('canvas'); haloCv.width = haloCv.height = 128; var haloX = haloCv.getContext('2d');
+  var haloG = haloX.createRadialGradient(64, 64, 0, 64, 64, 64); haloG.addColorStop(0, 'rgba(255,236,170,.95)'); haloG.addColorStop(0.35, 'rgba(255,200,110,.4)'); haloG.addColorStop(1, 'rgba(255,170,80,0)');
+  haloX.fillStyle = haloG; haloX.fillRect(0, 0, 128, 128);
+  var starHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(haloCv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  starHalo.position.set(0, 7.66, 0); starHalo.scale.setScalar(3.9); tree.add(starHalo);
 
   /* ---------- letters ---------- */
-  var letters = [], badgeTex = {};
+  var letters = [], badgeTex = {}, BADGE_SIZE = 0.8;
   function texFor(b) {
     if (badgeTex[b.id]) return badgeTex[b.id];
+    // cute round speech bubble: clear inside (no white background), glowing pastel rim, little tail, emoji in the middle
     var c = document.createElement('canvas'); c.width = c.height = 160; var x = c.getContext('2d');
-    x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
-    x.fillStyle = '#fff6ec'; x.beginPath(); x.arc(80, 78, 64, 0, Math.PI * 2); x.fill();
-    x.shadowColor = 'transparent'; x.lineWidth = 8; x.strokeStyle = b.color; x.beginPath(); x.arc(80, 78, 58, 0, Math.PI * 2); x.stroke();
-    x.font = '66px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(b.emoji, 80, 86);
+    x.lineJoin = 'round'; x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(61, 20); x.lineTo(99, 20); x.arcTo(144, 20, 144, 65, 45); x.arcTo(144, 110, 99, 110, 45); x.lineTo(84, 110);
+    x.quadraticCurveTo(70, 122, 44, 142); x.quadraticCurveTo(54, 124, 62, 110); x.lineTo(61, 110);
+    x.arcTo(16, 110, 16, 65, 45); x.arcTo(16, 20, 61, 20, 45); x.closePath();
+    x.shadowColor = b.color; x.shadowBlur = 12; x.lineWidth = 6; x.strokeStyle = b.color; x.stroke();
+    x.shadowBlur = 0; x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
+    x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(54, 56, 24, Math.PI * 1.08, Math.PI * 1.42); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(138, 10); x.lineTo(141, 19); x.lineTo(150, 22); x.lineTo(141, 25); x.lineTo(138, 34); x.lineTo(135, 25); x.lineTo(126, 22); x.lineTo(135, 19); x.closePath(); x.fill();
+    x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 5; x.shadowOffsetY = 2;
+    x.font = '46px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.emoji, 80, 67);
     var t = new THREE.CanvasTexture(c); badgeTex[b.id] = t; return t;
   }
   function countText() { return letters.length + (letters.length === 1 ? ' letter' : ' letters') + ' on the tree'; }
   function addLetter(data, animate) {
-    var n = letters.length, angle = (n * 2.39996) % (Math.PI * 2), y = 1.45 + ((n * 0.381966) % 1) * 3.6, r = envelope(y) + 0.3;
+    var n = letters.length, angle = (n * 2.39996) % (Math.PI * 2), y = 1.5 + ((n * 0.381966) % 1) * 3.9, r = envelope(y) + 0.18;
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFor(byId[data.badge]), transparent: true }));
+    sp.center.set(0.275, 0.11); // the bubble's tail tip sits on the tree
     sp.position.set(Math.sin(angle) * r, y, Math.cos(angle) * r);
     var L = { name: data.name, text: data.text, badge: data.badge, example: !!data.example, angle: angle, sprite: sp, born: animate ? performance.now() : -1 };
-    sp.scale.setScalar(animate ? 0.001 : 0.66); sp.userData.letter = L;
+    sp.scale.setScalar(animate ? 0.001 : BADGE_SIZE); sp.userData.letter = L;
+    var lab = document.createElement('div'); lab.className = 'nlabel'; lab.textContent = data.name; $('labels').appendChild(lab); L.label = lab;
     tree.add(sp); letters.push(L); $('count').textContent = countText();
     return L;
   }
   EXAMPLES.forEach(function (e) { e.example = true; addLetter(e, false); });
 
-  /* ---------- camera + input ---------- */
+  /* ---------- layout: photo + tree on the stand ---------- */
+  var rc = new THREE.Raycaster();
+  function layout() {
+    var vw = stage.clientWidth, vh = stage.clientHeight;
+    renderer.setSize(vw, vh, false);
+    var s = Math.max(vw / IMG_W, vh / IMG_H), iw = IMG_W * s, ih = IMG_H * s;
+    var ox = Math.min(0, Math.max(vw - iw, vw * 0.6 - STAND.x * iw)), oy = Math.min(0, Math.max(vh - ih, vh * 0.72 - STAND.y * ih));
+    bg.style.width = iw + 'px'; bg.style.height = ih + 'px'; bg.style.left = ox + 'px'; bg.style.top = oy + 'px';
+    var sx = ox + STAND.x * iw, sy = oy + STAND.y * ih;
+
+    camera.aspect = vw / vh; camera.fov = 45; camera.updateProjectionMatrix();
+    camera.position.set(0, 4.6, 14); camera.lookAt(0, 3, 0); camera.updateMatrixWorld(true);
+    rc.setFromCamera(new THREE.Vector2(sx / vw * 2 - 1, -(sy / vh * 2 - 1)), camera);
+    var o = rc.ray.origin, d = rc.ray.direction, t = -o.y / d.y;
+    var P = new THREE.Vector3(o.x + d.x * t, 0, o.z + d.z * t);
+    tree.position.copy(P); tree.scale.setScalar(1); tree.updateMatrixWorld(true);
+    fire.position.set(P.x - 9, 1.5, P.z + 3); // the fireplace is to the left of the tree in the photo
+    var topScreen = (1 - new THREE.Vector3(P.x, TREE_H, P.z).project(camera).y) / 2 * vh;
+    var h1 = sy - topScreen;
+    var ratio = 1.5 / TREE_H;
+    var H = Math.min(0.92 * Math.min(sx, vw - sx) / ratio, sy - 130, 0.64 * vh);
+    H = Math.max(H, 160);
+    var k = H / h1; tree.scale.setScalar(k);
+    var treeLeft = sx - ratio * H - 14; // keep the memories panel clear of the tree when the screen allows
+    document.documentElement.style.setProperty('--memw', Math.round(Math.max(150, Math.min(320, treeLeft - 8))) + 'px');
+    var scl = renderer.domElement.height / (2 * Math.tan(22.5 * Math.PI / 180));
+    sparkMats.forEach(function (m) { m.uniforms.uScale.value = scl; m.uniforms.uK.value = m.userData.onTree ? k : 1; });
+  }
+  window.addEventListener('resize', layout); layout();
+
+  /* ---------- input ---------- */
   var yaw = 0, yawVel = 0, auto = 0.2, dragging = false, lastX = 0, idleUntil = 0, focusTarget = null;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) auto = 0;
 
-  function resize() {
-    var w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    var t = Math.tan(22.5 * Math.PI / 180);
-    var dist = Math.max(14, 3.7 / (t * camera.aspect));
-    camera.position.set(0, 5.2, dist); camera.lookAt(0, 3.7, 0);
-    var scale = renderer.domElement.height / (2 * t);
-    sparkMats.forEach(function (m) { m.uniforms.uScale.value = scale; });
-  }
-  window.addEventListener('resize', resize); resize();
-
-  var cv = renderer.domElement, down = null;
+  var cv = renderer.domElement, down = null, moved = false, manualUntil = 0;
   cv.addEventListener('pointerdown', function (e) {
-    dragging = true; lastX = e.clientX; yawVel = 0; focusTarget = null;
+    dragging = true; moved = false; lastX = e.clientX; yawVel = 0; focusTarget = null;
     down = { x: e.clientX, y: e.clientY, t: performance.now() };
     cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
   });
   cv.addEventListener('pointermove', function (e) {
-    if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; yaw += dx * 0.008; yawVel = dx * 0.008 * 60;
+    if (!dragging) return;
+    var dx = e.clientX - lastX; lastX = e.clientX; yaw += dx * 0.008; yawVel = dx * 0.008 * 60;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { moved = true; manualUntil = performance.now() + 1600; closeBubble(); }
   });
   cv.addEventListener('pointerup', function (e) {
     dragging = false; cv.style.cursor = 'grab'; idleUntil = performance.now() + 2500;
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 500) pick(e.clientX, e.clientY);
+    if (moved) manualUntil = performance.now() + 1600;
+    else if (down && performance.now() - down.t < 500) pick(e.clientX, e.clientY);
     down = null;
   });
   cv.addEventListener('pointercancel', function () { dragging = false; down = null; });
@@ -446,7 +557,7 @@ textarea { min-height: 120px; resize: vertical; }
     ray.setFromCamera(new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1), camera);
     var objs = tree.children.filter(function (o) { return (o.isSprite && o.userData.letter) || o.userData.proxy; });
     var hits = ray.intersectObjects(objs, false);
-    if (hits.length && hits[0].object.isSprite) openRead(hits[0].object.userData.letter);
+    if (hits.length && hits[0].object.isSprite) openRead(hits[0].object.userData.letter); else closeBubble();
   }
   function focusOn(L) { focusTarget = -L.angle; idleUntil = performance.now() + 4000; }
 
@@ -458,15 +569,19 @@ textarea { min-height: 120px; resize: vertical; }
       yaw += d * Math.min(1, dt * 5); if (Math.abs(d) < 0.01) focusTarget = null;
     } else if (!dragging) {
       yaw += yawVel * dt; yawVel *= Math.pow(0.04, dt);
-      if (now > idleUntil && !modalOpen()) yaw += auto * dt;
+      if (now > idleUntil && !modalOpen() && !activeLetter) yaw += auto * dt;
     }
     tree.rotation.y = yaw;
     var tsec = now / 1000;
     sparkMats.forEach(function (m) { m.uniforms.uTime.value = tsec; });
-    topper.scale.setScalar(1.6 + Math.sin(tsec * 2) * 0.06);
+    starGlow.scale.setScalar(2.3 + Math.sin(tsec * 2.2) * 0.2);
+    starHalo.scale.setScalar(3.9 + Math.sin(tsec * 1.7 + 1) * 0.35);
+    topGlow.intensity = 1.7 + Math.sin(tsec * 2.2) * 0.3;
+    starMesh.rotation.z = Math.sin(tsec * 1.6) * 0.07;
+    fire.intensity = 2.3 + Math.sin(tsec * 9.1) * 0.25 + Math.sin(tsec * 15.7 + 1.3) * 0.18 + Math.sin(tsec * 3.3) * 0.2;
     var sp = crystals.geometry.attributes.position, arr = sp.array;
     for (var i = 0; i < SN; i++) {
-      var yy = arr[i * 3 + 1] - snowSpd[i] * dt; if (yy < 0) yy += 11;
+      var yy = arr[i * 3 + 1] - snowSpd[i] * dt; if (yy < -1) yy += 13;
       arr[i * 3 + 1] = yy; arr[i * 3] += Math.sin(tsec * 0.7 + snowSway[i]) * 0.12 * dt;
     }
     sp.needsUpdate = true;
@@ -474,18 +589,93 @@ textarea { min-height: 120px; resize: vertical; }
       if (L.born > 0) {
         var t = Math.min((now - L.born) / 700, 1), c1 = 1.70158, c3 = c1 + 1;
         var e = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-        L.sprite.scale.setScalar(Math.max(0.001, 0.66 * e)); if (t >= 1) L.born = -1;
+        L.sprite.scale.setScalar(Math.max(0.001, BADGE_SIZE * e)); if (t >= 1) L.born = -1;
       }
     });
     renderer.render(scene, camera);
+    updateOverlays(now);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
+  /* ---------- Christmas string lights around the two big buttons ---------- */
+  var BULBS = ['#ff4d5a', '#ffd23f', '#3ddc84', '#4da6ff', '#ff7ac8', '#ff9f43'];
+  function buildLights(wrap) {
+    var btn = wrap.querySelector('.gbtn'), w = btn.offsetWidth, h = btn.offsetHeight, pad = 11, rad = 18 + pad;
+    var old = wrap.querySelector('svg'); if (old) old.remove();
+    if (!w || !h) return;
+    var NS = 'http://www.w3.org/2000/svg', W = w + pad * 2, H = h + pad * 2;
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-hidden', 'true');
+    var d = 'M' + rad + ' 1.5 H' + (W - rad) + ' A' + (rad - 1.5) + ' ' + (rad - 1.5) + ' 0 0 1 ' + (W - 1.5) + ' ' + rad + ' V' + (H - rad) +
+      ' A' + (rad - 1.5) + ' ' + (rad - 1.5) + ' 0 0 1 ' + (W - rad) + ' ' + (H - 1.5) + ' H' + rad + ' A' + (rad - 1.5) + ' ' + (rad - 1.5) + ' 0 0 1 1.5 ' + (H - rad) +
+      ' V' + rad + ' A' + (rad - 1.5) + ' ' + (rad - 1.5) + ' 0 0 1 ' + rad + ' 1.5 Z';
+    var wire = document.createElementNS(NS, 'path'); wire.setAttribute('d', d); wire.setAttribute('fill', 'none'); wire.setAttribute('stroke', '#1d3a2a'); wire.setAttribute('stroke-width', '2'); svg.appendChild(wire);
+    var len = wire.getTotalLength(), n = Math.max(8, Math.round(len / 19));
+    for (var i = 0; i < n; i++) {
+      var p = wire.getPointAtLength(len * i / n), col = BULBS[i % BULBS.length];
+      var g = document.createElementNS(NS, 'circle'); g.setAttribute('cx', p.x.toFixed(1)); g.setAttribute('cy', p.y.toFixed(1)); g.setAttribute('r', 4.4);
+      g.setAttribute('fill', col); g.setAttribute('class', 'bulb b' + (i % 3)); g.style.color = col; svg.appendChild(g);
+      var hl = document.createElementNS(NS, 'circle'); hl.setAttribute('cx', (p.x - 1.3).toFixed(1)); hl.setAttribute('cy', (p.y - 1.4).toFixed(1)); hl.setAttribute('r', 1.2); hl.setAttribute('fill', 'rgba(255,255,255,.85)'); svg.appendChild(hl);
+    }
+    wrap.appendChild(svg);
+  }
+  function allLights() { Array.prototype.forEach.call(document.querySelectorAll('.bwrap'), buildLights); }
+  window.addEventListener('resize', allLights);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(allLights);
+  allLights();
+
   /* ---------- UI ---------- */
-  var writeLayer = $('writeLayer'), readLayer = $('readLayer');
-  function modalOpen() { return !writeLayer.hidden || !readLayer.hidden; }
-  function closeAll() { writeLayer.hidden = true; readLayer.hidden = true; }
+  var writeLayer = $('writeLayer'), memPanel = $('memPanel'), bubble = $('bubble');
+  var activeLetter = null;
+  function modalOpen() { return !writeLayer.hidden; }
+  function closeAll() { writeLayer.hidden = true; }
+  function closeBubble() { activeLetter = null; bubble.classList.remove('show'); }
+
+  /* Mahya's Memories: she adds an entry for each day; newest first */
+  var MEMORIES = []; // each entry: { date: 'Dec 20, 2026', text: '...' }  (newest first)
+  (function () {
+    var box = $('memList');
+    if (!MEMORIES.length) { var em = document.createElement('p'); em.className = 'mem-empty'; em.textContent = 'No memories have been recorded yet.'; box.appendChild(em); return; }
+    MEMORIES.forEach(function (m) {
+      var a = document.createElement('article'), d = document.createElement('time'), p = document.createElement('p');
+      d.textContent = m.date; p.textContent = m.text; p.dir = 'auto'; a.appendChild(d); a.appendChild(p); box.appendChild(a);
+    });
+  })();
+  function toggleMem(open) { memPanel.hidden = !open; $('openMemories').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  $('openMemories').addEventListener('click', function () { if (memPanel.hidden) { closeAll(); closeBubble(); toggleMem(true); } else toggleMem(false); });
+  $('memClose').addEventListener('click', function () { toggleMem(false); });
+
+  /* badge position on screen, for the speech bubble and the name labels */
+  var _v = new THREE.Vector3();
+  function badgeScreen(L) {
+    var vw = stage.clientWidth, vh = stage.clientHeight;
+    L.sprite.getWorldPosition(_v);
+    var depth = -_v.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    _v.project(camera);
+    var ax = (_v.x + 1) / 2 * vw, ay = (1 - _v.y) / 2 * vh;
+    var px = BADGE_SIZE * tree.scale.x * (vh / (2 * Math.tan(22.5 * Math.PI / 180))) / depth;
+    return { ax: ax, ay: ay, px: px, cx: ax + 0.225 * px, cy: ay - 0.48 * px };
+  }
+  function updateOverlays(now) {
+    var vw = stage.clientWidth, vh = stage.clientHeight;
+    if (activeLetter) {
+      var s = badgeScreen(activeLetter), bw = bubble.offsetWidth, bh = bubble.offsetHeight, right = s.cx < vw * 0.5;
+      var left = right ? s.cx + s.px * 0.5 + 12 : s.cx - s.px * 0.5 - 12 - bw;
+      left = Math.max(8, Math.min(vw - bw - 8, left));
+      var top = Math.max(100, Math.min(vh - bh - 150, s.cy - bh / 2));
+      bubble.style.left = left + 'px'; bubble.style.top = top + 'px';
+      bubble.classList.toggle('r', right); bubble.classList.toggle('l', !right);
+      bubble.style.setProperty('--ty', Math.max(16, Math.min(bh - 16, s.cy - top)) + 'px');
+    }
+    var show = (dragging && moved) || now < manualUntil;
+    letters.forEach(function (L) {
+      var el = L.label, vis = false;
+      if (show && L.born < 0 && Math.cos(L.angle + yaw) > 0.1) {
+        var s2 = badgeScreen(L); el.style.left = s2.cx + 'px'; el.style.top = (s2.ay - 0.77 * s2.px - 3) + 'px'; vis = true;
+      }
+      if (el._vis !== vis) { el.classList.toggle('show', vis); el._vis = vis; }
+    });
+  }
 
   var pickBox = $('badgePick');
   BADGES.forEach(function (b, i) {
@@ -496,16 +686,15 @@ textarea { min-height: 120px; resize: vertical; }
     lab.appendChild(e); lab.appendChild(t); pickBox.appendChild(inp); pickBox.appendChild(lab);
   });
 
-  function openWrite() { readLayer.hidden = true; writeLayer.hidden = false; $('err').textContent = ''; setTimeout(function () { $('name').focus(); }, 60); }
+  function openWrite() { closeBubble(); toggleMem(false); writeLayer.hidden = false; $('err').textContent = ''; setTimeout(function () { $('name').focus(); }, 60); }
   function openRead(L) {
-    writeLayer.hidden = true;
-    $('rbadge').textContent = byId[L.badge].emoji; $('rwho').textContent = L.name; $('rtext').textContent = L.text; $('rtag').hidden = !L.example;
-    readLayer.hidden = false; focusOn(L);
+    writeLayer.hidden = true; activeLetter = L;
+    $('bwho').textContent = L.name; $('btext').textContent = L.text; $('bex').hidden = !L.example;
+    bubble.classList.add('show'); focusOn(L); updateOverlays(performance.now());
   }
   $('openWrite').addEventListener('click', openWrite);
-  $('writeAgain').addEventListener('click', openWrite);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-close]')) closeAll(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); closeBubble(); toggleMem(false); } });
   $('text').addEventListener('input', function () { $('chars').textContent = this.value.length + ' / 500'; });
 
   var toastTimer;
@@ -526,14 +715,10 @@ textarea { min-height: 120px; resize: vertical; }
   var BEAT = 0.72, LOOP = 24;
   var N = { C5: 72, D5: 74, E5: 76, F5: 77, G5: 79, A5: 81, B5: 83, C6: 84, D6: 86 };
   var melody = [
-    [0, N.E5, 1], [1, N.G5, 1], [2, N.C6, 1],
-    [3, N.B5, 1.5], [4.5, N.A5, 0.5], [5, N.E5, 1],
-    [6, N.F5, 1], [7, N.A5, 1], [8, N.C6, 1],
-    [9, N.B5, 2], [11, N.G5, 1],
-    [12, N.E5, 1], [13, N.G5, 1], [14, N.C6, 1],
-    [15, N.D6, 1.5], [16.5, N.C6, 0.5], [17, N.A5, 1],
-    [18, N.A5, 1], [19, N.G5, 1], [20, N.F5, 1],
-    [21, N.E5, 2], [23, N.D5, 1]
+    [0, N.E5, 1], [1, N.G5, 1], [2, N.C6, 1], [3, N.B5, 1.5], [4.5, N.A5, 0.5], [5, N.E5, 1],
+    [6, N.F5, 1], [7, N.A5, 1], [8, N.C6, 1], [9, N.B5, 2], [11, N.G5, 1],
+    [12, N.E5, 1], [13, N.G5, 1], [14, N.C6, 1], [15, N.D6, 1.5], [16.5, N.C6, 0.5], [17, N.A5, 1],
+    [18, N.A5, 1], [19, N.G5, 1], [20, N.F5, 1], [21, N.E5, 2], [23, N.D5, 1]
   ];
   var chords = [[48, 64, 67], [45, 60, 64], [41, 57, 60], [43, 59, 62], [48, 64, 67], [45, 60, 64], [41, 57, 60], [43, 59, 62]];
   var events = [];
@@ -556,8 +741,7 @@ textarea { min-height: 120px; resize: vertical; }
     var o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain();
     o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4; g2.gain.value = 0.16;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
-    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
   }
   function pad(f, t, dur, vol) {
     var o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
@@ -583,8 +767,7 @@ textarea { min-height: 120px; resize: vertical; }
         master.connect(AC.destination); master.connect(conv); conv.connect(wet); wet.connect(AC.destination);
       }
       if (AC.state === 'suspended') AC.resume();
-      master.gain.setTargetAtTime(0.6, AC.currentTime, 0.4);
-      musicOn = true;
+      master.gain.setTargetAtTime(0.6, AC.currentTime, 0.4); musicOn = true;
       if (!timer) { idx = 0; loopBase = AC.currentTime + 0.15; timer = setInterval(schedule, 120); }
     } catch (err) { musicOn = false; }
     setBtn();
@@ -595,12 +778,16 @@ textarea { min-height: 120px; resize: vertical; }
     musicOn = false; setBtn();
   }
   $('musicBtn').addEventListener('click', function (e) { e.stopPropagation(); if (musicOn) { userMuted = true; stopMusic(); } else { userMuted = false; startMusic(); } });
-  var firstGesture = function (e) {
-    if (e.target && e.target.closest && e.target.closest('#musicBtn')) { document.removeEventListener('pointerdown', firstGesture, true); return; }
-    document.removeEventListener('pointerdown', firstGesture, true);
-    if (!userMuted && !musicOn) startMusic();
+  // music is on by default; browsers only let sound start after a first tap, so the first tap or key press unlocks it
+  var unlock = function () {
+    if (userMuted) return;
+    if (!AC) startMusic(); else if (musicOn && AC.state !== 'running') AC.resume();
+    if (AC && AC.state === 'running') {
+      document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); document.removeEventListener('touchend', unlock, true);
+    }
   };
-  document.addEventListener('pointerdown', firstGesture, true);
+  document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true); document.addEventListener('touchend', unlock, true);
+  startMusic();
 })();
 </script>
 
