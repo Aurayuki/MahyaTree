@@ -236,6 +236,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
 .bwrap.nudge .gbtn { animation: nudge 1.1s ease-in-out 4; }
 @keyframes nudge { 0%, 100% { box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.4); transform: none; } 50% { box-shadow: 0 0 0 4px rgba(255,236,150,.9), 0 0 34px 10px rgba(255,214,90,.85); transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .tip, .bwrap.nudge .gbtn { animation: none; } }
+.toast { white-space: normal !important; max-width: 88vw; text-align: center; }
 </style>
 
 
@@ -342,9 +343,9 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
   /* ---------- shared saving with Supabase (leave both empty to run offline with example letters) ---------- */
   var SUPA_URL = 'https://lnrmxlgadpeqgggqfkew.supabase.co', SUPA_KEY = 'sb_publishable_MM97Gc59qzuL_9Sc0Hmyhw_guohraQs', REMOTE = !!(SUPA_URL && SUPA_KEY);
   function sb(method, path, body, prefer) {
-    var h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' }; if (prefer) h.Prefer = prefer;
+    var h = { apikey: SUPA_KEY, 'Content-Type': 'application/json' }; if (SUPA_KEY.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + SUPA_KEY; if (prefer) h.Prefer = prefer;
     return fetch(SUPA_URL.replace(/\/$/, '') + '/rest/v1/' + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) return r.text().then(function (tx) { throw new Error('HTTP ' + r.status + ' ' + tx.slice(0, 120)); });
       return r.status === 204 ? null : r.text().then(function (tx) { return tx ? JSON.parse(tx) : null; });
     });
   }
@@ -837,7 +838,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
   try { LIKED = JSON.parse(localStorage.getItem('mahya.liked') || '{}') || {}; } catch (e4) {}
   var DEFAULT_MEM = [];
   var MEMORIES = DEFAULT_MEM; // each entry: { date: 'Dec 20, 2026', text: '...' }  (newest first)
-  try { var sv = JSON.parse(localStorage.getItem('mahya.mem') || 'null'); if (Array.isArray(sv)) MEMORIES = sv; } catch (e0) {}
+  if (!REMOTE) { try { var sv = JSON.parse(localStorage.getItem('mahya.mem') || 'null'); if (Array.isArray(sv)) MEMORIES = sv; } catch (e0) {} }
   function saveMem() { try { localStorage.setItem('mahya.mem', JSON.stringify(MEMORIES)); } catch (e1) {} }
   function renderMem() {
     var box = $('memList'); box.textContent = '';
@@ -845,8 +846,14 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
     MEMORIES.forEach(function (m, i) {
       var a = document.createElement('article'), d = document.createElement('time'), p = document.createElement('p'), x = document.createElement('button'), hb = document.createElement('button'), key = String(cyrb53(m.date + '|' + m.text));
       hb.type = 'button'; hb.className = 'heart'; var liked = !!LIKED[key]; hb.classList.toggle('on', liked); hb.setAttribute('aria-pressed', liked ? 'true' : 'false'); hb.setAttribute('aria-label', 'Love this memory');
-      hb.textContent = (liked ? '\u2665 ' : '\u2661 ') + ((m.hearts || 0) + (liked && !REMOTE ? 1 : 0));
-      hb.addEventListener('click', function () { if (REMOTE) { m.hearts = Math.max(0, (m.hearts || 0) + (LIKED[key] ? -1 : 1)); if (m.id) sb('PATCH', 'memories?id=eq.' + m.id, { hearts: m.hearts }).catch(function () {}); } if (LIKED[key]) delete LIKED[key]; else LIKED[key] = 1; try { localStorage.setItem('mahya.liked', JSON.stringify(LIKED)); } catch (e3) {} renderMem(); });
+      hb.textContent = '\u2665 ' + (m.hearts || 0);
+      hb.addEventListener('click', function () {
+        LIKED[key] = 1; try { localStorage.setItem('mahya.liked', JSON.stringify(LIKED)); } catch (e3) {}
+        if (REMOTE && m.id) {
+          m.hearts = (m.hearts || 0) + 1; hb.textContent = '\u2665 ' + m.hearts; hb.classList.add('on');
+          sb('GET', 'memories?id=eq.' + m.id + '&select=hearts').then(function (rows) { var n = ((rows && rows[0] && rows[0].hearts) || 0) + 1; m.hearts = n; hb.textContent = '\u2665 ' + n; return sb('PATCH', 'memories?id=eq.' + m.id, { hearts: n }); }).catch(function (er) { toast('Heart not saved: ' + er.message); });
+        } else { m.hearts = (m.hearts || 0) + 1; saveMem(); renderMem(); }
+      });
       x.type = 'button'; x.className = 'xbtn'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Delete memory');
       x.addEventListener('click', function () { MEMORIES.splice(i, 1); saveMem(); renderMem(); if (REMOTE && m.id) sb('DELETE', 'memories?id=eq.' + m.id).catch(function () { toast('Could not delete'); }); });
       d.textContent = m.date; p.textContent = m.text; p.dir = 'auto'; a.appendChild(x); a.appendChild(d); a.appendChild(p); a.appendChild(hb); box.appendChild(a);
@@ -924,7 +931,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
   $('text').addEventListener('input', function () { $('chars').textContent = this.value.length + ' / 500'; });
 
   var toastTimer;
-  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600); }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, msg.length > 40 ? 7000 : 2600); }
 
   /* ---------- admin mode (client-side only: a light lock, not real security) ---------- */
   var PASS_HASH = 223857114509219;
@@ -964,7 +971,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
       if (!mt) { $('err').textContent = 'Your memory is empty.'; $('text').focus(); return; }
       var mObj = { date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), text: mt, hearts: 0 };
       MEMORIES.unshift(mObj); saveMem(); renderMem();
-      if (REMOTE) sb('POST', 'memories', { date: mObj.date, text: mObj.text }, 'return=representation').then(function (rows) { if (rows && rows[0]) mObj.id = rows[0].id; }).catch(function () { toast('Your memory could not be saved'); });
+      if (REMOTE) sb('POST', 'memories', { date: mObj.date, text: mObj.text }, 'return=representation').then(function (rows) { if (rows && rows[0]) mObj.id = rows[0].id; }).catch(function (er) { toast('Memory not saved: ' + er.message); });
       closeAll(); $('text').value = ''; $('chars').textContent = '0 / 500'; toast('Memory added'); return;
     }
     var name = $('name').value.trim(), text = $('text').value.trim();
@@ -972,7 +979,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
     if (!name) { $('err').textContent = 'Please write your name.'; $('name').focus(); return; }
     if (!text) { $('err').textContent = 'Your letter is empty.'; $('text').focus(); return; }
     var L = addLetter({ name: name, text: text, badge: badge, example: false }, true);
-    if (REMOTE) sb('POST', 'letters', { name: name, badge: badge, text: text }, 'return=representation').then(function (rows) { if (rows && rows[0]) L.id = rows[0].id; }).catch(function () { toast('Your letter could not be saved'); });
+    if (REMOTE) sb('POST', 'letters', { name: name, badge: badge, text: text }, 'return=representation').then(function (rows) { if (rows && rows[0]) L.id = rows[0].id; }).catch(function (er) { toast('Letter not saved: ' + er.message); });
     closeAll(); focusOn(L); toast('Your letter is on the tree!');
     $('name').value = ''; $('text').value = ''; $('chars').textContent = '0 / 500';
   });
@@ -989,10 +996,10 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
         if (i < cut) archive.unshift(d); else addLetter(d, false);
       });
       $('count').textContent = countText(); renderChest();
-    }).catch(function () { toast('Could not load the letters'); });
+    }).catch(function (er) { toast('Could not load letters: ' + er.message); });
     sb('GET', 'memories?select=*&order=created_at.desc&limit=500').then(function (rows) {
       MEMORIES = rows.map(function (r) { return { id: r.id, date: r.date, text: r.text, hearts: r.hearts || 0 }; }); renderMem();
-    }).catch(function () { toast('Could not load the memories'); });
+    }).catch(function (er) { toast('Could not load memories: ' + er.message); });
   }
   loadRemote();
 
