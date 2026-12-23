@@ -1,5 +1,7 @@
-<title>Mahya's Yalda Tree</title>
-<meta name="claude:search" content="A dreamy Yalda night page: a glowing pomegranate tree in a warm Persian room with a starry astronomical ceiling whose constellations drift, flickering lanterns and candles, and falling snow. Visitors leave a letter with their name and a Yalda symbol (pomegranate, watermelon, lantern, Hafez, candle, nuts) that hangs from the tree on silver threads. Soft Persian-scale music. Like a wish tree or guestbook.">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mahya's Tree</title>
+<meta name="claude:search" content="A cute 3D Christmas tree standing in a cozy fireplace living room photo, spinning with a glowing star on top, falling crystal snowflakes and soft music-box music. Visitors leave a letter with their name, a chosen badge and a message; each letter becomes a badge on the tree and tapping it opens the letter. Warm red, green and gold with pink buttons. Preview version with example letters. Like a wish tree or guestbook.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;700;800&family=Vazirmatn:wght@400;700&display=swap">
 <style>
@@ -32,7 +34,7 @@ body {
 .shade.bot { bottom: 0; height: 190px; background: linear-gradient(to top, rgba(26,10,6,.8), rgba(26,10,6,0)); }
 #stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 header {
-  position: absolute; top: var(--hdr, 0px); left: 0; right: 0;
+  position: absolute; top: 0; left: 0; right: 0;
   padding: 14px max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));
   padding-top: calc(14px + env(safe-area-inset-top, 0px)); pointer-events: none; text-align: center;
 }
@@ -86,7 +88,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 250% 0; } }
 .bwrap { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
 .bwrap .gbtn { flex: 1 1 auto; }
-.bwrap svg.lights { position: absolute; left: -11px; top: -11px; pointer-events: none; overflow: visible; }
+.bwrap svg { position: absolute; left: -11px; top: -11px; pointer-events: none; overflow: visible; }
 .bulb { animation: blink 1.6s ease-in-out infinite; filter: drop-shadow(0 0 3px currentColor); }
 .bulb.b1 { animation-delay: .53s; } .bulb.b2 { animation-delay: 1.06s; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -169,7 +171,7 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
 @media (prefers-reduced-motion: reduce) { .mem, .bubble { animation: none; transition: none; } }
 
 /* paper look */
-.sheet { background: #fbf1dc; background-image: repeating-linear-gradient(transparent 0 31px, rgba(150,110,70,.16) 31px 32px), radial-gradient(circle at 20% 0, rgba(255,255,255,.5), transparent 55%); color: #4a2a1f; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.4); border-top: 10px solid transparent; border-image: repeating-linear-gradient(135deg, #a3142d 0 14px, #f2c14e 14px 28px, #0f6b6b 28px 42px, #f2c14e 42px 56px) 10; }
+.sheet { background: #fbf1dc; background-image: repeating-linear-gradient(transparent 0 31px, rgba(150,110,70,.16) 31px 32px), radial-gradient(circle at 20% 0, rgba(255,255,255,.5), transparent 55%); color: #4a2a1f; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.4); border-top: 10px solid transparent; border-image: repeating-linear-gradient(135deg, #c8102e 0 14px, #fff6e6 14px 28px, #1b7a4b 28px 42px, #fff6e6 42px 56px) 10; }
 .sheet h2 { font-family: "Great Vibes", cursive; font-weight: 400; font-size: 2.1rem; color: #a3142d; margin: 0 0 4px; }
 .sheet .f, .sheet label.f { color: #1b6a43; font-family: var(--display); }
 .sheet input[type=text], .sheet textarea { background: rgba(255,252,243,.7); border: 0; border-bottom: 2px dashed #b88a5a; border-radius: 6px; color: #3b2218; }
@@ -215,4 +217,4 @@ textarea { min-height: 120px; resize: vertical; font-family: var(--fa); }
 .admin .addbtn { display: block; }
 /* memory cards */
 .mem-scroll article { background: rgba(255,252,242,.8); border: 2px solid #e2c991; outline: 1px dashed rgba(200,16,46,.45); outline-offset: -6px; border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(80,40,10,.15); }
-.heart { margin-top: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 2px solid #e8a0b0; background: #fff; color: #c8102e; font: 800 .82rem var(-
+.heart { margin-top: 6px; min-hei
